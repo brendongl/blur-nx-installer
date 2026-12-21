@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <!-- blur-nx-installer (the brendongl fork): an original icon, shapes and text only -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#101a3a"/>
+      <stop offset="1" stop-color="#07080f"/>
+    </linearGradient>
+  </defs>
+  <rect width="256" height="256" rx="44" fill="url(#bg)"/>
+  <g transform="skewX(-18)">
+    <rect x="70" y="58" width="150" height="14" rx="7" fill="#38c8ff"/>
+    <rect x="96" y="84" width="124" height="14" rx="7" fill="#38c8ff" opacity=".7"/>
+    <rect x="122" y="110" width="98" height="14" rx="7" fill="#ff4fb0"/>
+  </g>
+  <text x="128" y="196" text-anchor="middle" font-family="ui-sans-serif, system-ui, 'Segoe UI', sans-serif"
+        font-size="46" font-weight="900" font-style="italic" fill="#f1f3ff" letter-spacing="1">blur-nx</text>
+  <text x="128" y="226" text-anchor="middle" font-family="ui-sans-serif, system-ui, 'Segoe UI', sans-serif"
+        font-size="15" font-weight="700" fill="#a9b0d0" letter-spacing="1.5">SWITCH 1 · SWITCH 2</text>
+</svg>

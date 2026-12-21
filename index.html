@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>web installer</title>
   <meta name="description" content="Builds the Nintendo Switch package of a renut-ultimate port from your own copy of the game, in your browser.">
-  <link rel="icon" href="./icon.jpg">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <style>
     /* renut_nx_ultimate_installer: a port changes the colours here, game.json and the icon */
     /* blur-nx: Blur's neon blue and pink on near-black */
@@ -50,17 +50,40 @@
     code { overflow-wrap: anywhere; background: rgba(0, 0, 0, .45); border: 1px solid var(--line); padding: 1px 5px; border-radius: 4px; }
     .note { color: var(--muted); font-size: .92rem; margin: 10px 0 0; }
     footer { text-align: center; color: var(--muted); font-size: .85rem; }
+    footer a { color: var(--sky); }
+    /* blur-nx 1.2.0 (the brendongl fork): the console the package is for */
+    .consoles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .console { position: relative; display: block; background: var(--inset); border: 1px solid var(--line); border-radius: 12px;
+      padding: 12px 14px; cursor: pointer; }
+    .console input { position: absolute; opacity: 0; }
+    .console strong { display: block; font-size: 1.05rem; }
+    .console span { color: var(--muted); font-size: .9rem; }
+    .console:has(input:checked) { border-color: var(--sky); box-shadow: inset 0 0 0 1px var(--sky); }
+    .console:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .warning { margin: 12px 0 0; padding: 10px 14px; border: 1px solid var(--bad); border-radius: 10px; background: rgba(255, 107, 107, .08); }
+    @media (max-width: 560px) { .consoles { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
 <main>
   <header>
     <h1><span data-game="package"></span> web installer</h1>
-    <img class="icon" src="./icon.jpg" alt="" width="160" height="160" onerror="this.hidden = true">
+    <img class="icon" src="./icon.svg" alt="" width="160" height="160" onerror="this.hidden = true">
     <p class="lead">Builds the <strong>Nintendo Switch</strong> package of <strong data-game="title"></strong> from your own
       copy. Everything runs in <strong>this browser</strong>: nothing is uploaded.</p>
     <span class="version" id="version"></span>
   </header>
+  <section>
+    <h2><span class="n"></span>Choose your console</h2>
+    <div class="consoles" role="radiogroup" aria-label="Console">
+      <label class="console"><input type="radio" name="target" value="switch1" checked>
+        <strong>Switch 1</strong><span>Atmosph&egrave;re with Sphaira: <code>blur-nx.nro</code>, started from a forwarder.</span></label>
+      <label class="console"><input type="radio" name="target" value="switch2">
+        <strong>Switch 2</strong><span>kaiHEN's Homebrew Menu: the native build, <code>blur-nx-sw2.nro</code>.</span></label>
+    </div>
+    <p class="note">The game files are the same for both; the program and its shader files differ. Make the package for the
+      console you will play on.</p>
+  </section>
   <section>
     <h2><span class="n"></span>Choose your game</h2>
     <label class="button" for="iso">Choose the disc image (.iso)</label>
@@ -83,6 +106,9 @@
   </section>
   <section>
     <h2><span class="n"></span>Create the package</h2>
+    <p class="note" id="sw2-shaders" hidden>On Switch 2 the game compiles each shader for the console the first time it
+      draws with it and keeps it in its own cache (<code>switch/blur-nx-sw2/deko3d_shaders_sw2_*.bin</code>), so the
+      first menus and races can stutter briefly; later starts do not.</p>
     <label class="option" id="compile-row"><input id="compile" type="checkbox" checked>
       <span>Compile the shaders for the Switch here (recommended: the game starts and plays without compile stutters).
         Unticked, the Switch compiles each one the first time the game draws with it.</span></label>
@@ -103,8 +129,8 @@
     <progress id="bar" max="1" value="0" hidden></progress>
     <div id="log" role="log" aria-live="polite"></div>
   </section>
-  <section>
-    <h2><span class="n"></span>Copy it to the Switch</h2>
+  <section id="copy-sw1">
+    <h2><span class="n"></span>Copy it to the Switch 1</h2>
     <ol>
       <li>If you have an older version, delete its <code>switch/<span data-game="package"></span>/game_root</code> folder
         first: an unpacked archive left there is used instead of the packed one.</li>
@@ -115,9 +141,28 @@
       <li data-text="settings"></li>
     </ol>
   </section>
+  <section id="copy-sw2" hidden>
+    <h2><span class="n"></span>Copy it to the Switch 2</h2>
+    <ol>
+      <li>If you have an older version, delete its <code>switch/<span data-game="package"></span>/game_root</code> folder
+        first: an unpacked archive left there is used instead of the packed one.</li>
+      <li>Extract the zip to the root of the SD card. It makes <code>switch/<span data-game="package"></span>/</code> (the
+        game's files) and <code>switch/blur-nx-sw2/</code> (the program, which reads the game's files from the folder
+        beside it).</li>
+      <li>Open kaiHEN's <strong>Homebrew Menu</strong> from a game (hold <strong>R</strong> while you start a game), so
+        the program has the game's full memory, and start <strong>Blur (Switch 2)</strong>.</li>
+      <li data-text="settings"></li>
+    </ol>
+    <p class="warning"><strong>Never start a Switch 1 NRO on a Switch 2</strong>, including <code>blur-nx.nro</code> from
+      the Switch 1 package or from upstream's release. On kaiHEN it gives a black screen, and HOME stops responding until
+      you restart the console by hand. If this SD card had the Switch 1 package, delete
+      <code>switch/<span data-game="package"></span>/blur-nx.nro</code>.</p>
+  </section>
   <footer>
-    <p>Made with renut_nx_ultimate_installer (GPL-3.0), from kameo-nx-installer, rr6-nx-installer and
-      katamari-nx-installer. See NOTICES.md.</p>
+    <p>A fork of ChanseyIsTheBest's <a href="https://github.com/ChanseyIsTheBest/blur-nx-installer">blur-nx-installer</a>
+      for the <a href="https://github.com/brendongl/blur-nx">blur-nx fork</a> (Switch 1 and native Switch 2). Made with
+      renut_nx_ultimate_installer (GPL-3.0), from kameo-nx-installer, rr6-nx-installer and katamari-nx-installer. See
+      <a href="https://github.com/brendongl/blur-nx-installer/blob/main/NOTICES.md">NOTICES.md</a>.</p>
     <p data-text="footer"></p>
   </footer>
 </main>

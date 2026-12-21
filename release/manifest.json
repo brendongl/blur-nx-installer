@@ -1,11 +1,15 @@
 {
-  "version": "1.0.2",
+  "version": "1.2.0",
   "builds": [
     {
       "edition": "Xbox 360 disc",
       "xex_sha256": "8ad07d3ad05ef451444f63dfca7d93fd92b70127f641b85d82723140f039ac38",
       "nro": "blur-nx.nro",
-      "nro_sha256": "d8f7595d53e6df2a07670a5ffa94ffd65741f14ffed8adf9a71619e866939554",
+      "nro_sha256": "8b0bcc27768b539c57daff1fa8cf686258377295213848baf6fc8a3ba9c62381",
+      "switch2": {
+        "nro": "blur-nx-sw2.nro",
+        "nro_sha256": "b2772a0bad6aafb4778cc627ec2ce65c49c66a4f1b02112dad1593c00cff3865"
+      },
       "game_files": {
         "AvatarAssetPack": 14450688,
         "AvatarAwards": 1241088,

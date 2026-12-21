@@ -10,6 +10,10 @@ Needs the lz4 module (pip's lz4). Game data: never commit or share the zip.
 blur-nx (2026-11-18): with a third argument, the title update's extracted folder (when the build names one): its
 default.xexp in game_root/ and its other files in update/, each the update's own.
   python test/check_zip.py <zip> <game folder> [<title update folder>]
+blur-nx 1.2.0 (the brendongl fork): --target=switch2 checks a Switch 2 package: the build's "switch2" NRO and
+deko3d_glsl.bin in switch/<game.json switch2.package>/, no DKSH cache and no pipeline list (the Switch 2 makes its own),
+the game's files in switch/<package>/ as for Switch 1, and no Switch 1 NRO anywhere in the zip.
+  python test/check_zip.py <zip> <game folder> [<title update folder>] [--target=switch2]
 blur-nx-installer 1.0.1 (2026-11-24, as sasrt-nx-installer's check, credit it and rr6-nx-installer): game.json "zxc"
 files are version-2 (ZXC) entries, written to a temporary file and read through rr6-nx's own reader by its host test
 (RR6_LZ4B_TEST, default D:/ridge racer 6/rr6-nx/out/test_lz4_blocks.exe: the whole file and 2,000 random reads; Blur's
@@ -129,8 +133,10 @@ def check_movie(z, entry, original):
 
 
 def main():
-    zip_path, game = sys.argv[1], sys.argv[2]
-    update = sys.argv[3] if len(sys.argv) > 3 else None
+    args = [a for a in sys.argv[1:] if not a.startswith('--')]
+    sw2 = '--target=switch2' in sys.argv[1:]
+    zip_path, game = args[0], args[1]
+    update = args[2] if len(args) > 2 else None
     cfg = json.load(open(os.path.join(HERE, 'game.json'), encoding='utf-8'))
     manifest = json.load(open(os.path.join(HERE, 'release', 'manifest.json'), encoding='utf-8'))
     xex_sha = file_sha(os.path.join(game, 'default.xex'))
@@ -147,22 +153,33 @@ def main():
             raise SystemExit(f'FAIL: {bad} has a wrong CRC')
         names = set(i.filename for i in z.infolist())
         print(f'{len(names)} entries, all CRCs right')
-        release = {root + cfg['nro']: build['nro_sha256'], **{root + f['path']: f['sha256'] for f in build['files']
-                                                              if not f.get('with_cache') or root + f['path'] in names}}
+        # where the NRO and its shader files are: switch/<package>/, or switch/<switch2.package>/ on Switch 2
+        nro_root = f'switch/{cfg["switch2"]["package"]}/' if sw2 else root
+        if sw2:
+            if root + cfg['nro'] in names:
+                raise SystemExit(f'FAIL: the Switch 2 package has the Switch 1 NRO ({root + cfg["nro"]})')
+            for name in ('deko3d_shaders.bin', 'pipeline_list.bin'):
+                if root + name in names or nro_root + name in names:
+                    raise SystemExit(f'FAIL: the Switch 2 package has {name} (the Switch 1 cache)')
+            nro_entry = {nro_root + build['switch2']['nro']: build['switch2']['nro_sha256']}
+        else:
+            nro_entry = {root + cfg['nro']: build['nro_sha256']}
+        release = {**nro_entry, **{root + f['path']: f['sha256'] for f in build['files']
+                                   if not f.get('with_cache') or root + f['path'] in names}}
         for name, want in release.items():
             if entry_sha(z, name) != want:
                 raise SystemExit(f'FAIL: {name} is not the release file')
         print(f'release files: {len(release)} as the manifest names them')
         if cfg.get('shaders'):
             for name, key in (('deko3d_glsl.bin', 'deko3d_glsl_sha256'), ('deko3d_shaders.bin', 'deko3d_shaders_sha256')):
-                if root + name not in names:
+                if nro_root + name not in names:
                     if name == 'deko3d_glsl.bin':
-                        raise SystemExit('FAIL: no deko3d_glsl.bin')
+                        raise SystemExit(f'FAIL: no {nro_root}deko3d_glsl.bin')
                     print(f'{name}: not in the zip (made without the cache)')
                     continue
-                got = entry_sha(z, root + name)
+                got = entry_sha(z, nro_root + name)
                 want = build.get(key)
-                print(f'{name}: {z.getinfo(root + name).file_size:,} bytes' +
+                print(f'{nro_root}{name}: {z.getinfo(nro_root + name).file_size:,} bytes' +
                       ('' if not want else ', the reference build\'s' if got == want else ' (not the reference build\'s)'))
                 if want and got != want:
                     raise SystemExit(f'FAIL: {name} differs from the reference')

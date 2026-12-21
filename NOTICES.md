@@ -34,5 +34,11 @@ built on [renut-nx-webinstaller](https://github.com/ChanseyIsTheBest/renut-nx-we
 configured with the Bink decoder only; Emscripten 6.0.11) and `wasm/xma.*` by `wasm/src/xma/build.sh` (sasrt-nx-installer's
 build, Emscripten 6.0.11).
 
-The licenses of the software in the NRO are listed in [blur-nx](https://github.com/ChanseyIsTheBest/blur-nx)'s
-repository, with its source code. `icon.jpg` is Blur's cover art, © Activision.
+The licenses of the software in the NROs are listed in [blur-nx](https://github.com/ChanseyIsTheBest/blur-nx)'s
+repository and in the fork they are built from ([brendongl/blur-nx](https://github.com/brendongl/blur-nx), branch
+`sw1-sw2`: the Switch 1 build and the native Switch 2 build), with their source code.
+
+This fork (brendongl/blur-nx-installer) adds the Switch 2 package (`lib/install.js`, `app.js`, `index.html`, the tests)
+and replaces upstream's `icon.jpg` (Blur's cover art, © Activision) with `icon.svg`, an original drawing of shapes and
+text, so no Activision artwork is distributed with the page. Everything else is ChanseyIsTheBest's blur-nx-installer
+1.0.2, under the same license (GPL-3.0).

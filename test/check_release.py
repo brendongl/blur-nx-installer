@@ -39,6 +39,8 @@ def main():
         wanted.append(('shader_common.h', manifest['shader_common_sha256']))
     for build in manifest['builds']:
         wanted.append((build['nro'], build['nro_sha256']))
+        if build.get('switch2'):  # blur-nx 1.2.0 (the brendongl fork): the native Switch 2 NRO
+            wanted.append((build['switch2']['nro'], build['switch2']['nro_sha256']))
         if build.get('variants_sha256'):
             wanted.append(('variants.txt', build['variants_sha256']))
         wanted += [(f['source'], f['sha256']) for f in build.get('files', []) if f.get('sha256')]

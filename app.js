@@ -31,15 +31,33 @@ game.then((g) => {
   if ($('dlc-step')) $('dlc-step').hidden = !g.dlc;  // blur-nx-installer: the page has no DLC step (Blur takes none)
   $('update-step').hidden = !g.update;
   for (const el of document.querySelectorAll('[data-update]')) el.textContent = g.update?.[el.dataset.update] || '';
-  // the steps' numbers, over the ones this game shows
-  let n = 0;
-  for (const el of document.querySelectorAll('section:not([hidden]) h2 .n')) el.textContent = `${++n}. `;
   $('compile-row').hidden = !g.shaders;
   $('movies-row').hidden = !g.movies;  // blur-nx-installer 1.0.1: the movies' H.265 re-encode
   $('audio-row').hidden = !g.audio;  // and the streamed music's Opus
-  create.textContent = `Create ${g.package}.zip`;
   manifest.then((m) => { $('version').textContent = `version ${m.version}`; });
+  showTarget();
 });
+
+// blur-nx 1.2.0 (the brendongl fork): the console the package is for, game.json "switch2" and the build's "switch2"
+// (lib/install.js): Switch 2 takes the native NRO in switch/blur-nx-sw2/, its own shader cache made on the console (no
+// "Compile the shaders" here) and its own steps.
+const targetInputs = [...document.querySelectorAll('input[name="target"]')];
+const target = () => targetInputs.find((i) => i.checked)?.value || 'switch1';
+const zipNameOf = (g) => (target() === 'switch2' && g.switch2 ? `${g.switch2.package}.zip` : `${g.package}.zip`);
+
+async function showTarget() {
+  const g = await game;
+  const sw2 = target() === 'switch2';
+  $('copy-sw1').hidden = sw2;
+  $('copy-sw2').hidden = !sw2;
+  $('compile-row').hidden = !g.shaders || sw2;
+  $('sw2-shaders').hidden = !sw2;
+  create.textContent = `Create ${zipNameOf(g)}`;
+  // the steps' numbers, over the ones shown
+  let n = 0;
+  for (const el of document.querySelectorAll('section:not([hidden]) h2 .n')) el.textContent = `${++n}. `;
+}
+for (const i of targetInputs) i.addEventListener('change', () => { if (!busy) showTarget(); });
 
 function log(text, error = false) {
   const line = document.createElement('div');
@@ -285,8 +303,10 @@ create.addEventListener('click', async () => {
     log(`Error: ${error.message}`, true);
     return;
   }
-  const zipName = `${(await game).package}.zip`;
+  const zipName = zipNameOf(await game);
+  const chosenTarget = target();
   busy = true;
+  for (const i of targetInputs) i.disabled = true;
   create.disabled = true;
   bar.hidden = false;
   bar.value = 0;
@@ -298,6 +318,7 @@ create.addEventListener('click', async () => {
     clearInterval(keepAlive);
     worker.terminate();
     busy = false;
+    for (const i of targetInputs) i.disabled = false;
     updateCreate();
   };
   worker.onmessage = async ({ data }) => {
@@ -331,7 +352,8 @@ create.addEventListener('click', async () => {
     log(`Error: ${event.message}`, true);
     finish();
   };
-  worker.postMessage({ entries, dlc, update: update || [], compile: compileBox.checked,
+  worker.postMessage({ entries, dlc, update: update || [], compile: compileBox.checked && chosenTarget !== 'switch2',
+                       target: chosenTarget,
                        options: { movies: moviesBox.checked && !$('movies-row').hidden,
                                   audio: audioBox.checked && !$('audio-row').hidden }, port: channel.port1 },
                      [channel.port1]);

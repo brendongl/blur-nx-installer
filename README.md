@@ -1,10 +1,17 @@
-# blur-nx-installer
+# blur-nx-installer (Switch 1 and Switch 2)
 
-Version 1.0.2, for **blur-nx 1.0.2**: Blur on the Nintendo Switch (homebrew), by ChanseyIsTheBest.
+Version 1.2.0, for **[blur-nx 1.2.0](https://github.com/brendongl/blur-nx/releases/tag/v1.2.0)**: Blur on the Nintendo
+Switch (homebrew), on **Switch 1** and as a native **Switch 2** build.
 
-**Open the page: https://chanseyisthebest.github.io/blur-nx-installer/**
+**Open the page: https://brendongl.github.io/blur-nx-installer/**
 
-This page makes the Switch package from **your own copy** of the game. It runs entirely in your browser: your game files
+This is a fork of ChanseyIsTheBest's [blur-nx-installer](https://github.com/ChanseyIsTheBest/blur-nx-installer) for
+the [blur-nx fork](https://github.com/brendongl/blur-nx) (branch `sw1-sw2`: four-player split screen at 30 fps as the
+goal, a docked CPU boost on Switch 1, a native Switch 2 build). The page is upstream's with one more choice: the console.
+It makes the package for **Switch 1** (`blur-nx.nro`, as upstream) or for **Switch 2** (`blur-nx-sw2.nro`, the native
+kaiHEN build). Everything else, and all the work behind the page, is ChanseyIsTheBest's.
+
+The page makes the Switch package from **your own copy** of the game. It runs entirely in your browser: your game files
 are not uploaded, and none of the game's files come with blur-nx.
 
 ## What you need
@@ -16,33 +23,44 @@ are not uploaded, and none of the game's files come with blur-nx.
   recompiled from the update's code, so the page asks for it.
 - A desktop **Chromium browser** (Chrome, Edge, Brave...) and about 6 GB of free disk space for the download. Chrome
   or Edge on a recent graphics card can also re-encode the movies (their H.265 encoder).
-- A Switch that runs homebrew (Atmosphère) with **Sphaira**, and an SD card with about 6 GB free.
+- **Switch 1:** a Switch that runs homebrew (Atmosphère) with **Sphaira**, and an SD card with about 6 GB free.
+- **Switch 2:** a Switch 2 with **kaiHEN** and its Homebrew Menu, and an SD card with about 6 GB free.
 
 ## How to use it
 
 1. Open the page. To run it on your own computer: `python serve.py 8193 .` in this folder, then open
    http://127.0.0.1:8193/.
-2. **Choose your game**: the disc image (`.iso`) or the extracted folder. The page checks that it is the supported version
+2. **Choose your console**: Switch 1 or Switch 2.
+3. **Choose your game**: the disc image (`.iso`) or the extracted folder. The page checks that it is the supported version
    and that every file is there.
-3. **Add title update 2**: the package, or a folder. The page checks that it is the update blur-nx is made from.
-4. Press **Create blur-nx.zip**. The page makes the game's shaders for the Switch from your files (with **Compile the
-   shaders** ticked, also compiled for the console, so the game plays without compile stutters), re-encodes the movies
+4. **Add title update 2**: the package, or a folder. The page checks that it is the update blur-nx is made from.
+5. Press **Create blur-nx.zip** (Switch 1) or **Create blur-nx-sw2.zip** (Switch 2). The page makes the game's
+   shaders for the Switch from your files (on Switch 1, with **Compile the shaders** ticked, also compiled for the console, so the game plays without compile stutters; the
+   Switch 2 compiles them itself the first time each is drawn and keeps them), re-encodes the movies
    and the streamed music (the two **Re-encode** options, both recommended), and the zip downloads while it is made;
    keep the page open until it finishes.
-5. If you have an older blur-nx, delete its `switch/blur-nx/game_root` folder first: a file of an older zip left next to
+6. If you have an older blur-nx, delete its `switch/blur-nx/game_root` folder first: a file of an older zip left next to
    its packed or re-encoded form is read instead of it.
-6. Extract `blur-nx.zip` to the **root of the SD card**. It makes `switch/blur-nx/`.
-7. On the Switch, open **Sphaira**, find Blur, press **X** to open Options and choose **Install Forwarder**, make sure
+7. Extract the zip to the **root of the SD card**. It makes `switch/blur-nx/` (and, for Switch 2, `switch/blur-nx-sw2/`).
+8. **Switch 1:** open **Sphaira**, find Blur, press **X** to open Options and choose **Install Forwarder**, make sure
    **Address Space** is **39-bit**, choose **Create Forwarder**, then start the game from the **Home Screen**. Start it
    from the forwarder: that is what gives it four CPU cores.
+9. **Switch 2:** open kaiHEN's **Homebrew Menu** from a game (hold **R** while you start a game), so the program has the
+   game's full memory, and start **Blur (Switch 2)**. It reads the game's files from `switch/blur-nx/`.
+
+> [!WARNING]
+> **Never start a Switch 1 NRO on a Switch 2**, including `blur-nx.nro` from the Switch 1 package or upstream's release.
+> On kaiHEN it gives a black screen, and HOME stops responding until the console is restarted by hand. The Switch 2
+> package has no Switch 1 NRO; if the SD card had the Switch 1 package, delete `switch/blur-nx/blur-nx.nro`.
 
 ## What goes on the SD card
 
 | Path | What it is |
 |---|---|
-| `switch/blur-nx/blur-nx.nro` | the program |
-| `switch/blur-nx/deko3d_glsl.bin` | the game's 2,544 shaders, translated from your files |
-| `switch/blur-nx/deko3d_shaders.bin`, `pipeline_list.bin` | the same compiled for the Switch, and the pipelines the game builds at start (with **Compile the shaders**) |
+| `switch/blur-nx/blur-nx.nro` | the program (Switch 1 package) |
+| `switch/blur-nx-sw2/blur-nx-sw2.nro`, `switch/blur-nx-sw2/deko3d_glsl.bin` | the program and the game's translated shaders (Switch 2 package; its settings, saves, logs and shader cache are written in this folder) |
+| `switch/blur-nx/deko3d_glsl.bin` | the game's 2,544 shaders, translated from your files (Switch 1 package) |
+| `switch/blur-nx/deko3d_shaders.bin`, `pipeline_list.bin` | the same compiled for the Switch 1, and the pipelines the game builds at start (Switch 1, with **Compile the shaders**) |
 | `switch/blur-nx/game_root/` | the disc's files, and title update 2's `default.xexp` next to `default.xex` |
 | `switch/blur-nx/update/` | title update 2's other files (the game reads them as the console does, from `UPDATE:`) |
 | `switch/blur-nx/README.txt` | the player's guide: the settings, the game menu |
@@ -75,7 +93,14 @@ defaults back.
 
 ## How it works
 
-The rest of this file is for developers. The page is
+The rest of this file is for developers. **The Switch 2 package** (this fork, `lib/install.js` `target`): game.json's
+`switch2` names its folder (`blur-nx-sw2`) and the build's `switch2` entry in `release/manifest.json` its NRO and
+SHA-256 (`tools/make_release.py --nro-sw2`). The NRO and `deko3d_glsl.bin` go to `switch/blur-nx-sw2/`, the game's
+files to `switch/blur-nx/` as for Switch 1 (the Switch 2 NRO reads `../blur-nx/game_root` and `../blur-nx/update`), and
+no `deko3d_shaders.bin` or `pipeline_list.bin` is made: those hold Switch 1 GPU code, and the Switch 2 build compiles
+its shaders on the console (uam2rt) into its own `deko3d_shaders_sw2_*.bin`.
+
+Upstream's notes: The page is
 [renut_nx_ultimate_installer](https://github.com/ChanseyIsTheBest/renut_nx_ultimate_installer) (the web installer for
 ports of [renut_nx_ultimate_base](https://github.com/ChanseyIsTheBest/renut_nx_ultimate_base)) with Blur's `game.json`,
 colours and icon, and four things Blur needed:
@@ -105,8 +130,8 @@ shaders are the native build's.
 
 | Test | What it checks |
 |---|---|
-| `node test/full_node.mjs <game> <out.zip> --update=<update package or folder> [--native-glsl=<blur-nx>/out/deko3d_shaders/glsl_opt] [--reference]` | the whole page in Node: the shaders, the packing, the zip; `--native-glsl` compares the GLSL with the native chain's |
-| `python test/check_zip.py <out.zip> <game> <update folder>` | every file of the zip against the original: the LZ4 `.lz4b` ones through the decoder, the ZXC ones through rr6-nx's reader, a re-encoded movie through blur-nx's `bik_hevc_pack.py --check`, the `.xmop` through `test/xmop_check.mjs` |
+| `node test/full_node.mjs <game> <out.zip> --update=<update package or folder> [--native-glsl=<blur-nx>/out/deko3d_shaders/glsl_opt] [--reference] [--target=switch2]` | the whole page in Node: the shaders, the packing, the zip (`--target=switch2`: the Switch 2 package); `--native-glsl` compares the GLSL with the native chain's |
+| `python test/check_zip.py <out.zip> <game> <update folder> [--target=switch2]` | every file of the zip against the original (`--target=switch2`: the Switch 2 layout, and no Switch 1 NRO or cache in it): the LZ4 `.lz4b` ones through the decoder, the ZXC ones through rr6-nx's reader, a re-encoded movie through blur-nx's `bik_hevc_pack.py --check`, the `.xmop` through `test/xmop_check.mjs` |
 | `python test/check_release.py [URL]` | every release file the page fetches against the manifest's SHA-256, as git stores it (what Pages serves) or as `URL` serves it: run it before and after every push (`.gitattributes` keeps `release/` byte for byte) |
 | `node test/stfs_node.mjs <package> <extracted folder>` | `lib/stfs.js` against another tool's extraction, byte for byte |
 | `node test/xmem_node.mjs <dump>` | `lib/xmem.js` against the game's own LZX decodes (blur-nx's `blur_diag_xmem_dump`) |
@@ -119,5 +144,8 @@ Outputs of the tests (zips, shader files, dumps) are game data: never commit or 
 
 GPL-3.0 (see [LICENSE](LICENSE)). Third-party components are listed in [NOTICES.md](NOTICES.md).
 
-Blur is a trademark of Activision Publishing, Inc.; the icon artwork is © Activision. This project is not affiliated with
-or endorsed by Activision, Bizarre Creations, Microsoft or Nintendo.
+The page's icon (`icon.svg`) is an original drawing (shapes and text); upstream's icon, Blur's cover art, is not
+included in this fork.
+
+Blur is a trademark of Activision Publishing, Inc. This project is not affiliated with or endorsed by Activision,
+Bizarre Creations, Microsoft or Nintendo.

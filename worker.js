@@ -148,6 +148,7 @@ self.onmessage = async ({ data }) => {
       game, manifest, files: gameFiles(data.entries), dlc: gameFiles(data.dlc || []), update: gameFiles(data.update || []),
       fetchRelease, tools, sink,
       compile: data.compile !== false,
+      target: data.target === 'switch2' ? 'switch2' : 'switch1',  // blur-nx 1.2.0: the console (lib/install.js)
       events: {
         log: (text) => postMessage({ type: 'log', text }),
         progress: (fraction) => postMessage({ type: 'progress', fraction }),

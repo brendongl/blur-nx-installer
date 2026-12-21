@@ -1,6 +1,8 @@
 // renut_nx_ultimate_installer: the page's whole build (lib/install.js) in Node, on a game folder, into a zip:
 //   node test/full_node.mjs <game folder> <out.zip> [--dlc=<folder>] [--no-compile] [--threads=N] [--glsl-threads=N]
 //        [--native-glsl=<the port's glsl_opt folder>] [--reference] [--update=<the title update's package or folder>]
+//        [--target=switch2]
+// --target=switch2 (blur-nx 1.2.0, the brendongl fork): the Switch 2 package (lib/install.js), with no DKSH cache.
 // --update (blur-nx, 2026-11-18): the title update game.json names, as the player gives it (lib/update.js).
 // --native-glsl counts the shaders whose GLSL is the native chain's byte for byte (the rest differ by DXC's version:
 // the page's DXC is v2025.1, the native build's 1.8.2407). --reference writes the shader files' SHA-256 into the build's
@@ -108,6 +110,7 @@ else if (updateAt) {
 }
 const report = await buildPackage({
   game, manifest, files, dlc: dlcDir ? folderFiles(dlcDir) : [], update, fetchRelease, tools, sink, compile: !flag('no-compile'),
+  target: opt('target', 'switch1'),
   events: {
     log: (t) => console.log(`${stamp()} ${t}`),
     progress: (f) => { const now = performance.now(); if (now - shown > 20000 || f === 1) { shown = now; console.log(`${stamp()} ${(100 * f).toFixed(0)} %`); } },

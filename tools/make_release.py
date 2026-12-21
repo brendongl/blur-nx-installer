@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """renut_nx_ultimate_installer: fills release/ from a port's tree (made from the ultimate base) for one build of its NRO.
 
-  python tools/make_release.py --port <port root> --nro <NRO> --game <game folder> [--edition "Xbox 360 disc"]
+  python tools/make_release.py --port <port root> --nro <NRO> [--nro-sw2 <Switch 2 NRO>] --game <game folder> [--edition "Xbox 360 disc"]
       [--records <records.json>] [--pipeline-list <pipeline_list.bin>] [--file <src>[:<name>] ...] [--version 1.0.0]
       [--update <the title update's extracted folder>] [--append]
 
@@ -93,6 +93,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--port', required=True)
     ap.add_argument('--nro', required=True)
+    ap.add_argument('--nro-sw2', default=None, help='blur-nx 1.2.0 (the brendongl fork): the native Switch 2 NRO, '
+                    'released as game.json switch2.package + ".nro" (the build\'s "switch2")')
     ap.add_argument('--game', required=True)
     ap.add_argument('--edition', default='Xbox 360 disc')
     ap.add_argument('--version', default='1.0.0')
@@ -116,6 +118,10 @@ def main():
     nro = open(a.nro, 'rb').read()
     shutil.copyfile(a.nro, os.path.join(REL, game_cfg['nro']))
     build['nro_sha256'] = sha256(nro)
+    if a.nro_sw2:
+        sw2_name = game_cfg['switch2']['package'] + '.nro'
+        shutil.copyfile(a.nro_sw2, os.path.join(REL, sw2_name))
+        build['switch2'] = {'nro': sw2_name, 'nro_sha256': sha256(open(a.nro_sw2, 'rb').read())}
     # 2026-11-18: the game's files, which the page checks the player's copy against (tools/game_files.py)
     from game_files import game_files
     build['game_files'] = game_files(a.game, game_cfg.get('skip', []))
