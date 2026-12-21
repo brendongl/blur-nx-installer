@@ -109,6 +109,9 @@
     <p class="note" id="sw2-shaders" hidden>On Switch 2 the game compiles each shader for the console the first time it
       draws with it and keeps it in its own cache (<code>switch/blur-nx-sw2/deko3d_shaders_sw2_*.bin</code>), so the
       first menus and races can stutter briefly; later starts do not.</p>
+    <p class="note" id="sw2-movies" hidden>On Switch 2 the movies are copied as they are (the Switch 2 build has no H.265
+      movie decoder yet), so the package is about 0.9 GB bigger than the Switch 1 one. The music's Opus re-encode works on
+      both.</p>
     <label class="option" id="compile-row"><input id="compile" type="checkbox" checked>
       <span>Compile the shaders for the Switch here (recommended: the game starts and plays without compile stutters).
         Unticked, the Switch compiles each one the first time the game draws with it.</span></label>

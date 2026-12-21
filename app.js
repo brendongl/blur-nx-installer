@@ -52,6 +52,10 @@ async function showTarget() {
   $('copy-sw2').hidden = !sw2;
   $('compile-row').hidden = !g.shaders || sw2;
   $('sw2-shaders').hidden = !sw2;
+  // blur-nx 1.2.1: the Switch 2 build has no H.265 (NVDEC) movie decoder (switch2/build.sh RENUT_NXVIDEO=OFF), so its
+  // movies stay Bink; the Opus music is read by the SDK on both
+  $('movies-row').hidden = !g.movies || sw2;
+  $('sw2-movies').hidden = !sw2;
   create.textContent = `Create ${zipNameOf(g)}`;
   // the steps' numbers, over the ones shown
   let n = 0;
